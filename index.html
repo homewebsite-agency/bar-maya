@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bar Maya · Alcúdia, Mallorca</title>
+  <meta name="description" content="Bar Maya en Alcúdia, Mallorca. Abierto todos los días de 7:00 a 2:00. Tu rincón favorito en el corazón de la ciudad amurallada.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,ital@9..144,300..900,0..1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --bg:      #0E0B09;
+      --bg-2:    #15110E;
+      --bg-3:    #1E1813;
+      --cream:   #F2EBDA;
+      --cream-2: #DDD2BC;
+      --cream-3: #8B7E68;
+      --accent:  #C49A5B;
+      --accent-2:#A88340;
+      --line:    rgba(242,235,218,.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body { background: var(--bg); color: var(--cream); font-family: 'Inter', sans-serif; line-height: 1.6; }
+    img { display: block; max-width: 100%; }
+
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .reveal[data-split] { opacity: 1; transform: none; }
+
+    section { padding: clamp(4rem,8vw,8rem) clamp(1.5rem,5vw,6rem); }
+
+    @keyframes meshFloat {
+      0%,100% { transform: scale(1) translate(0,0); }
+      33% { transform: scale(1.05) translate(-3%,2%); }
+      66% { transform: scale(0.98) translate(3%,-2%); }
+    }
+    @keyframes bounceArrow { 0%,100%{transform:translateY(0)}50%{transform:translateY(8px)} }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 72px;
+      padding-inline: 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(14,11,9,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-brand {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      color: var(--cream-3);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--cream); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.05) contrast(1.05);
+      z-index: 0;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(14,11,9,0.58);
+      z-index: 1;
+    }
+    .hero-mesh {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(196,154,91,0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 30%, rgba(168,131,64,0.3) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 40% at 55% 85%, rgba(196,154,91,0.2) 0%, transparent 60%);
+      filter: blur(80px) saturate(150%);
+      opacity: 0.35;
+      z-index: 2;
+      animation: meshFloat 20s ease-in-out infinite;
+    }
+    .hero-grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.04;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      max-width: 900px;
+      padding-inline: 2rem;
+    }
+    .hero-kicker {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: var(--cream-3);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+    h1.hero-title {
+      font-family: 'Fraunces', serif;
+      font-optical-sizing: auto;
+      font-size: clamp(3.5rem,9vw,7.5rem);
+      font-weight: 700;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.0;
+      text-wrap: balance;
+      margin-bottom: 1.5rem;
+    }
+    .hero-tagline {
+      font-family: 'Fraunces', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 1.3rem;
+      color: var(--cream-2);
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .btn-primary {
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      padding: 0.8rem 2rem;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.3s ease, color 0.3s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    .btn-ghost {
+      color: var(--cream-3);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration-line: underline;
+    }
+    .btn-ghost:hover { color: var(--cream); }
+    .hero-scroll-arrow {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      animation: bounceArrow 2s ease-in-out infinite;
+      color: var(--cream-3);
+      opacity: 0.7;
+    }
+
+    /* ── SOBRE ── */
+    #sobre {
+      background: var(--bg-2);
+    }
+    .sobre-grid {
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1300px;
+      margin-inline: auto;
+    }
+    .sobre-text .kicker {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+    .sobre-text h2 {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(2rem,4vw,3.2rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.15;
+      margin-bottom: 1.75rem;
+      text-wrap: balance;
+    }
+    .sobre-text p {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--cream-2);
+      margin-bottom: 1.2rem;
+    }
+    .badge-google {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      margin-top: 2rem;
+    }
+    .rating-number {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 1.6rem;
+      color: var(--cream);
+    }
+    .stars {
+      color: var(--accent);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+    .rating-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.8rem;
+      color: var(--cream-3);
+    }
+    .sobre-image {
+      aspect-ratio: 4/5;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    }
+
+    /* ── GALERÍA ── */
+    #galeria {
+      background: var(--bg);
+    }
+    .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      max-width: 700px;
+      margin-inline: auto;
+      margin-bottom: 3rem;
+    }
+    .section-header .kicker {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .section-header h2 {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(2rem,4vw,3rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.15;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      max-width: 1300px;
+      margin-inline: auto;
+    }
+    .gallery-grid figure {
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      aspect-ratio: 4/3;
+    }
+    .gallery-grid figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .gallery-grid figure figcaption {
+      position: absolute;
+      inset: 0;
+      background: rgba(14,11,9,0.65);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.5rem;
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      color: var(--cream);
+      font-size: 1.1rem;
+    }
+    .gallery-grid figure:hover img { transform: scale(1.06); }
+    .gallery-grid figure:hover figcaption { opacity: 1; }
+
+    /* ── CONTACTO ── */
+    #contacto {
+      background: var(--bg-3);
+      border-top: 1px solid var(--line);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      max-width: 1300px;
+      margin-inline: auto;
+    }
+    .contact-grid h3 {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(1.5rem,3vw,2.2rem);
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 2rem;
+    }
+    .hours-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .hours-table tr {
+      border-bottom: 1px solid var(--line);
+    }
+    .hours-table tr:last-child { border-bottom: none; }
+    .hours-table td {
+      padding: 0.75rem 0;
+      font-size: 0.95rem;
+    }
+    .hours-table td:first-child {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: var(--cream);
+      text-transform: capitalize;
+    }
+    .hours-table td:last-child {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      color: var(--cream-2);
+      text-align: right;
+    }
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.95rem;
+      color: var(--cream-2);
+      line-height: 1.6;
+    }
+    .contact-item svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+    .contact-item a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .contact-item a:hover { color: var(--cream); }
+    .btn-whatsapp-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      border: 1.5px solid #25D366;
+      color: #25D366;
+      padding: 0.75rem 1.75rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.3s ease, color 0.3s ease;
+      width: fit-content;
+    }
+    .btn-whatsapp-outline:hover {
+      background: #25D366;
+      color: #fff;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 2.5rem 5vw;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-brand {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--cream);
+    }
+    .footer-brand span {
+      font-family: 'Inter', sans-serif;
+      font-style: normal;
+      font-weight: 300;
+      font-size: 0.8rem;
+      color: var(--cream-3);
+      margin-left: 0.75rem;
+    }
+    .footer-credit {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.8rem;
+      color: var(--cream-3);
+    }
+    .footer-credit a {
+      color: var(--cream-3);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.3s ease;
+    }
+    .footer-credit a:hover { color: var(--cream); }
+
+    /* ── WHATSAPP FLOAT ── */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #25D366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+      transition: transform 0.3s ease;
+      text-decoration: none;
+    }
+    .whatsapp-float:hover { transform: scale(1.1); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px){
+      h1.hero-title { font-size: clamp(2.5rem,10vw,4rem); }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .sobre-grid { grid-template-columns: 1fr; }
+      .sobre-image-wrap { order: -1; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+      .footer-inner { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#" class="nav-brand">Bar Maya</a>
+    <ul class="nav-links">
+      <li><a href="#">Inicio</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <img
+      class="hero-bg"
+      src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=Ab43m-uFnpgvkh6u1BUWJIJm-gtyDJ7j2n0KPeVeDMOfXzLwxNuW7q-QriKTEC1_rMZpgcVz6tbgPTS7CkBybKzLrza8SX6x0Q0khoMLqkRiXFV4Pobm6Wr4pTSJt0Vl0iQxWb_2Bwjys7G0SGOcxSsigUUIir7r1uSmn6Hmmbzs9V_JotUe71_5yIgui-5CNBUk2ixb36AG9X7kbs4J3d_8FpYjBFblqH-SJUEwRsCegeRUsiVdBOhUv3DfwuS3gmYS4MyqIpbcjMXqToU9AugfEeGWJyhxBMWnH3lqdsjSn2fL9OdhVucC_fQ_g_U_ktVuCYD7tRb8j0FgkWXknyckoMGSltH_rPZwxTzm7G-XweQZm00wnY9rn6JnXwIsZb0Vq0X3YHG0K8IaycapbNVV1ExRitBLBRlfjF7pvZ-NEnk&key=AIzaSyBgqLtAje-cCxj_n-oFD1vsiNdRpNUfNuM"
+      alt="Bar Maya Alcúdia"
+    >
+    <div class="hero-overlay"></div>
+    <div class="hero-mesh"></div>
+    <div class="hero-grain"></div>
+
+    <div class="hero-content">
+      <span class="hero-kicker">Alcúdia · Mallorca · Desde el primer café</span>
+      <h1 class="hero-title">Bar Maya</h1>
+      <p class="hero-tagline">Donde el día empieza y la noche se despide.</p>
+      <div class="hero-actions">
+        <a href="tel:971547563" class="btn-primary">Llamar ahora</a>
+        <a href="#sobre" class="btn-ghost">Ver más</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll-arrow">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SOBRE NOSOTROS -->
+  <section id="sobre">
+    <div class="sobre-grid">
+      <div class="sobre-text reveal">
+        <span class="kicker">Nuestra historia</span>
+        <h2>Un bar con alma, en el corazón de la muralla</h2>
+        <p>Bar Maya nació de la misma piedra que rodea Alcúdia: firme, cálida y llena de historia. Abrimos cada mañana antes de que el sol termine de despertar, para que nadie tenga que enfrentarse al día sin un café como el que se merece.</p>
+        <p>No somos un bar de paso. Somos el lugar donde los vecinos se reconocen, donde los turistas descubren que Mallorca también huele a tostada con mantequilla y a conversación tranquila. Aquí el tiempo tiene otro ritmo.</p>
+        <p>De las siete de la mañana hasta las dos de la noche, el mostrador está listo. Ya sea para el primer cortado del día o para la última cerveza de la tarde, en Bar Maya siempre encontrarás tu rincón.</p>
+        <p>Sencillo, honesto y sin pretensiones. Exactamente como debe ser un buen bar.</p>
+
+        <div class="badge-google">
+          <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span class="rating-number" data-target="4.1">4.1</span>
+          <span class="stars">★★★★</span>
+          <span class="rating-label">· Valoración Google</span>
+        </div>
+      </div>
+
+      <div class="sobre-image-wrap reveal">
+        <img
+          class="sobre-image"
+          src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=Ab43m-v8Fg-4WcnAaW29vtE3I6BTx1CuIBF5JbsD4FDXsYEBJc3VFryru5ESRp_Hj-HJzHk14Vbe3VEWj7Blbxm3gtAJkiKKJ6kW0CmRq0aTnMK1TnKrqrSKogkb55Ad9tzxchYVzjLxwIYfJ5QPX1XjZoGE2B2Ctsloa_h9zk0HHaffHeCCa54CN_PoY3NooEIXnJZTJK_dlGEITIxVYL4ZWNLKYDF5tsE_XPjvYTH3NbGZQ3D2U0fyyiU1WBMnS6DZT2rMGh5zdQYsqFqvZHFX2zkO7mhJ64I52pP__z-Kbg5g6lXBC_ewOYtcvWwdrspfEaUmDb9uDeSLy24kzrmLMgcK6HtnLRhDJFE8WUAj8N4EnIM9_FCbNqOd82LPY3T7AvcDitiCVOFjqUayGRZIkJReFtg6fr7SMRO3kzJ2okRt5A&key=AIzaSyBgqLtAje-cCxj_n-oFD1vsiNdRpNUfNuM"
+          alt="Interior Bar Maya"
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERÍA -->
+  <section id="galeria">
+    <div class="section-header reveal">
+      <span class="kicker">Imágenes del local</span>
+      <h2>Momentos que saben a Mallorca</h2>
+    </div>
+
+    <div class="gallery-grid">
+      <figure class="reveal">
+        <img
+          src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=Ab43m-uFnpgvkh6u1BUWJIJm-gtyDJ7j2n0KPeVeDMOfXzLwxNuW7q-QriKTEC1_rMZpgcVz6tbgPTS7CkBybKzLrza8SX6x0Q0khoMLqkRiXFV4Pobm6Wr4pTSJt0Vl0iQxWb_2Bwjys7G0SGOcxSsigUUIir7r1uSmn6Hmmbzs9V_JotUe71_5yIgui-5CNBUk2ixb36AG9X7kbs4J3d_8FpYjBFblqH-SJUEwRsCegeRUsiVdBOhUv3DfwuS3gmYS4MyqIpbcjMXqToU9AugfEeGWJyhxBMWnH3lqdsjSn2fL9OdhVucC_fQ_g_U_ktVuCYD7tRb8j0FgkWXknyckoMGSltH_rPZwxTzm7G-XweQZm00wnY9rn6JnXwIsZb0Vq0X3YHG0K8IaycapbNVV1ExRitBLBRlfjF7pvZ-NEnk&key=AIzaSyBgqLtAje-cCxj_n-oFD1vsiNdRpNUfNuM"
+          alt="Terraza Bar Maya"
+        >
+        <figcaption>La terraza al despertar</figcaption>
+      </figure>
+
+      <figure class="reveal">
+        <img
+          src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=Ab43m-v8Fg-4WcnAaW29vtE3I6BTx1CuIBF5JbsD4FDXsYEBJc3VFryru5ESRp_Hj-HJzHk14Vbe3VEWj7Blbxm3gtAJkiKKJ6kW0CmRq0aTnMK1TnKrqrSKogkb55Ad9tzxchYVzjLxwIYfJ5QPX1XjZoGE2B2Ctsloa_h9zk0HHaffHeCCa54CN_PoY3NooEIXnJZTJK_dlGEITIxVYL4ZWNLKYDF5tsE_XPjvYTH3NbGZQ3D2U0fyyiU1WBMnS6DZT2rMGh5zdQYsqFqvZHFX2zkO7mhJ64I52pP__z-Kbg5g6lXBC_ewOYtcvWwdrspfEaUmDb9uDeSLy24kzrmLMgcK6HtnLRhDJFE8WUAj8N4EnIM9_FCbNqOd82LPY3T7AvcDitiCVOFjqUayGRZIkJReFtg6fr7SMRO3kzJ2okRt5A&key=AIzaSyBgqLtAje-cCxj_n-oFD1vsiNdRpNUfNuM"
+          alt="Mostrador Bar Maya"
+        >
+        <figcaption>El mostrador de siempre</figcaption>
+      </figure>
+
+      <figure class="reveal">
+        <img
+          src="https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photoreference=Ab43m-vhA39LlJwyuR1mWSL9mjZORUoT6Eu0JUaEGeDwtsd127o-eJ7_ue1fQkDB32NTTgCDkV4Ahz9duHVML8-Xg9lL4xSs89YKPDtqDz9SPkxxvV7U6XyIA0O7VlEFYH75ONfgQQhNn5DS-OQBuF11uFTePZDUVorL0haOqGr6yyMaiMcRlQQJWwH3rSfiEzUg6VPhPmWm19KRoeIZHz415nH-PDK7RQ6vIswpRggph9WdL8aL4p7Rt1ylNd-GBQZ8gQOLc0JxhjGtWvlAPJjLU5qS30EUaP9gSdENEmA8gXdByR6nN5WRHxDzUuAJBXnC56SPfOc1qXaMZTOHEMO5bHYQV57Iudxg4GCM3Ez87bI8Vqv5SOvzxT9E7jgOoEhl7IWm-7otUXjwYFa6xiGDOlvFHMFmxc_KfYr1njuSasc5ZP0FFaQI--W_j5RlQA&key=AIzaSyBgqLtAje-cCxj_n-oFD1vsiNdRpNUfNuM"
+          alt="Ambiente Bar Maya"
+        >
+        <figcaption>Luz de atardecer en Alcúdia</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CONTACTO Y HORARIOS -->
+  <section id="contacto">
+    <div class="contact-grid">
+      <div class="reveal">
+        <h3>Horarios</h3>
+        <table class="hours-table">
+          <tbody>
+            <tr>
+              <td>Lunes</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Martes</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Miércoles</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Jueves</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Viernes</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Sábado</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+            <tr>
+              <td>Domingo</td>
+              <td>7:00 – 2:00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="reveal">
+        <h3>Encuéntranos</h3>
+        <div class="contact-info">
+          <div class="contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Carrer del Bastió de Santa Maria, 8<br>07400 Alcúdia, Illes Balears</span>
+          </div>
+
+          <div class="contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.58 1.18h3a2 2 0 0 1 2 1.72c.127.96.36 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l1.61-1.62a2 2 0 0 1 2.11-.45c.907.34 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <a href="tel:971547563">971 54 75 63</a>
+          </div>
+
+          <div class="contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+            </svg>
+            <a href="https://es-es.facebook.com/Bar-Maya-899043680117706/" target="_blank" rel="noopener">Facebook de Bar Maya</a>
+          </div>
+
+          <a href="https://wa.me/34971547563" class="btn-whatsapp-outline" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+            </svg>
+            Escribir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        Bar Maya
+        <span>© 2026</span>
+      </div>
+      <div class="footer-credit">
+        Web por <a href="https://homewebsite.es" target="_blank" rel="noopener">Homewebsite</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a href="https://wa.me/34971547563" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+    </svg>
+  </a>
+
+  <script>
+  (function(){'use strict';
+
+    function safe(fn,name){try{fn();}catch(e){console.warn('['+name+']',e);}}
+
+    function initNav(){
+      var nav=document.querySelector('nav');
+      if(!nav)return;
+      window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>50);},{passive:true});
+    }
+
+    function initReveal(){
+      var els=document.querySelectorAll('.reveal');
+      if(!els.length)return;
+      var io=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target);}});
+      },{threshold:0.01,rootMargin:'0px 0px -5% 0px'});
+      els.forEach(function(el){io.observe(el);});
+      setTimeout(function(){
+        document.querySelectorAll('.reveal:not(.is-visible)').forEach(function(el){
+          if(el.getBoundingClientRect().top<window.innerHeight)el.classList.add('is-visible');
+        });
+      },6000);
+    }
+
+    function initCountUp(){
+      var badge=document.querySelector('.rating-number');
+      if(!badge)return;
+      var target=parseFloat(badge.dataset.target||badge.textContent)||0;
+      var started=false;
+      new IntersectionObserver(function(entries,obs){
+        if(entries[0].isIntersecting&&!started){
+          started=true;
+          var startTime=null,duration=1500;
+          function step(ts){if(!startTime)startTime=ts;var p=Math.min((ts-startTime)/duration,1);var ease=1-Math.pow(1-p,3);badge.textContent=(target*ease).toFixed(1);if(p<1)requestAnimationFrame(step);}
+          requestAnimationFrame(step);
+          obs.disconnect();
+        }
+      },{threshold:0.5}).observe(badge);
+    }
+
+    function initHeroAnim(){
+      if(!window.gsap)return;
+      gsap.timeline({defaults:{ease:'power3.out'}})
+        .from('.hero-kicker',{y:50,opacity:0,duration:1.0})
+        .from('h1.hero-title',{y:60,opacity:0,duration:1.1},'-=0.7')
+        .from('.hero-tagline',{y:40,opacity:0,duration:0.9},'-=0.8')
+        .from('.hero-actions',{y:30,opacity:0,duration:0.8},'-=0.7');
+    }
+
+    function initScrollReveal(){
+      if(!window.gsap||!window.ScrollTrigger)return;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.utils.toArray('.sobre-grid,.gallery-grid,#contacto,.footer-inner').forEach(function(s){
+        var children=s.querySelectorAll('h2,h3,p,figure,.badge-google,td,tr');
+        if(!children.length)return;
+        gsap.from(children,{y:40,opacity:0,duration:0.8,stagger:0.1,ease:'power2.out',
+          scrollTrigger:{trigger:s,start:'top 88%',once:true}});
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded',function(){
+      safe(initNav,'nav');
+      safe(initReveal,'reveal');
+      safe(initCountUp,'countup');
+      safe(initHeroAnim,'hero');
+      safe(initScrollReveal,'gsap');
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
